@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e1222">
+<title>Benoli Littéraire · Maison des Univers</title>
+<style>
+:root{
+  --fond:#0e1222; --fond2:#141a2e; --carte:#1a2138; --texte:#f5efe0; --doux:#b9bccb;
+  --or:#d4a843; --or2:#f0cf7e; --vert:#1f4f3a; --vert2:#2a6a4e; --trait:rgba(212,168,67,.32);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(ellipse at 50% -10%,#24285a 0%,var(--fond2) 38%,var(--fond) 100%);color:var(--texte);min-height:100vh;padding:env(safe-area-inset-top) 0 92px}
+button,input,textarea{font:inherit;color:inherit}
+.serif{font-family:Georgia,"Iowan Old Style",Palatino,serif}
+
+/* Barre du haut */
+.top{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--trait);position:sticky;top:0;background:rgba(14,18,34,.95);backdrop-filter:blur(10px);z-index:20}
+.logo{width:40px;height:40px;border-radius:50%;background:var(--or);color:#14182a;display:grid;place-items:center;font:700 1.2rem Georgia,serif;flex:none}
+.marque{flex:1;min-width:0}
+.marque b{display:block;font:700 1rem/1.05 Georgia,serif;color:var(--or2)}
+.marque small{color:var(--or);font-size:.64rem;letter-spacing:.12em;text-transform:uppercase}
+.pill{border:1px solid var(--trait);background:var(--carte);border-radius:999px;padding:8px 11px;font-size:.8rem;cursor:pointer;white-space:nowrap}
+.iconbtn{width:40px;height:40px;border-radius:12px;border:1px solid var(--trait);background:var(--carte);cursor:pointer;font-size:1.05rem;flex:none}
+
+/* Menu latéral */
+.menu{position:fixed;inset:0;z-index:50;background:rgba(5,6,14,.72);display:none}
+.menu.ouvert{display:block}
+.menu-panneau{position:absolute;top:0;right:0;width:min(88vw,360px);height:100%;background:var(--fond2);border-left:1px solid var(--trait);padding:16px 12px;overflow-y:auto}
+.menu-panneau a{display:block;padding:13px 12px;border-radius:12px;text-decoration:none;color:var(--texte);font-size:.93rem;cursor:pointer}
+.menu-panneau a.actif{background:var(--vert);color:var(--or2);border:1px solid var(--or)}
+.menu-panneau a:hover{background:var(--carte)}
+.menu-entete{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.menu-connexion{color:var(--or2);font-weight:700;font-size:.88rem;text-decoration:underline;cursor:pointer;background:none;border:0}
+
+/* Vues */
+section.vue{display:none;padding:14px 14px 0;max-width:720px;margin:0 auto}
+section.vue.actif{display:block}
+
+/* Arbre d'accueil (capture 1) */
+.arbre{position:relative;overflow:hidden;background:linear-gradient(160deg,#171a30,#101426);border:1px solid var(--trait);border-radius:20px;padding:22px 20px;margin-top:8px}
+.arbre .tag{display:inline-block;color:var(--or2);border:1px solid var(--trait);border-radius:999px;padding:5px 11px;font-size:.66rem;letter-spacing:.12em;text-transform:uppercase}
+.arbre h1{font:700 2rem/1.1 Georgia,serif;margin:14px 0 10px;color:#fff}
+.arbre h1 em{color:var(--or2);font-weight:600}
+.arbre p{color:var(--doux);font-size:.92rem;line-height:1.6}
+.arbre p b{color:var(--or2)}
+.dessin{position:relative;height:150px;margin:14px 0 4px}
+.dessin .cime{position:absolute;left:50%;top:0;transform:translateX(-50%);width:200px;height:120px;border-radius:50%;background:radial-gradient(circle at 35% 40%,#3f8a57,#1f5a3b 70%)}
+.dessin .tronc{position:absolute;left:50%;top:70px;transform:translateX(-50%);width:16px;height:80px;border-radius:8px;background:linear-gradient(90deg,#4b2c17,#b06d36,#5a3319)}
+.dessin .sol{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:240px;height:16px;border-radius:50%;background:#132d22}
+.carte-lecteur{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;background:#121730;border:1px solid var(--trait);border-radius:14px;padding:12px;margin-top:14px}
+.carte-lecteur b{color:var(--or2);font-size:.95rem}
+.carte-lecteur small{display:block;color:var(--doux);font-size:.78rem;margin-top:2px}
+.btn-lire{background:transparent;border:1px solid var(--or);color:var(--or2);border-radius:10px;padding:8px 12px;font-weight:700;font-size:.82rem;cursor:pointer}
+
+/* Accueil : carte verte (capture 5) */
+.heros{background:linear-gradient(160deg,var(--vert2),var(--vert));border:2px solid var(--or);border-radius:22px;padding:24px 20px;text-align:center;margin-top:16px}
+.heros .kicker{color:var(--or2);font-size:.68rem;letter-spacing:.14em;font-weight:700;text-transform:uppercase}
+.heros h2{font:600 1.45rem/1.3 Georgia,serif;margin:12px 0 10px;color:#fff8e6}
+.heros p{color:#d9e6dc;font-size:.9rem;margin-bottom:16px}
+.btn-or{display:inline-block;background:var(--or);color:#14182a;border:0;border-radius:10px;padding:11px 16px;font-weight:700;cursor:pointer;text-decoration:none;margin:4px;font-size:.9rem}
+.btn-line{display:inline-block;background:transparent;color:var(--or2);border:1px solid var(--or);border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer;margin:4px;font-size:.9rem}
+.bloc-titre{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:22px 0 10px}
+.bloc-titre h2{font:600 1.2rem Georgia,serif;color:var(--or2)}
+.bloc-titre a{color:var(--or);font-size:.84rem;text-decoration:none;cursor:pointer;white-space:nowrap}
+
+/* Couvertures */
+.rangee{display:flex;gap:12px;overflow-x:auto;padding-bottom:8px}
+.couv{position:relative;flex:none;aspect-ratio:2/3;border-radius:8px;overflow:hidden;background:linear-gradient(160deg,#3b2d66,#15122b);border:1px solid rgba(240,207,126,.4);box-shadow:0 8px 20px rgba(0,0,0,.45)}
+.couv img{width:100%;height:100%;object-fit:cover;display:block}
+.couv .prix{position:absolute;top:8px;right:8px;background:var(--or);color:#14182a;font-weight:800;font-size:.68rem;border-radius:999px;padding:4px 8px}
+.couv .sans-image{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:12px;text-align:center;font:700 .95rem Georgia,serif;color:var(--or2)}
+.rangee .couv{width:138px}
+.grille{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+@media(min-width:600px){.grille{grid-template-columns:repeat(3,1fr)}}
+.carte-roman{background:var(--carte);border:1px solid var(--trait);border-radius:14px;overflow:hidden;cursor:pointer}
+.carte-roman .couv{border-radius:0;border:0;box-shadow:none}
+.carte-roman .info{padding:10px 11px 12px}
+.carte-roman h3{font:600 .98rem/1.25 Georgia,serif;color:#fff}
+.carte-roman p{font-size:.78rem;color:var(--doux);margin-top:3px}
+.vedette{display:flex;gap:14px;padding:12px;align-items:center;background:var(--carte);border:1px solid var(--trait);border-radius:16px;cursor:pointer}
+
+/* Fiche */
+.fiche{background:var(--carte);border:1px solid var(--trait);border-radius:18px;padding:16px;margin-top:10px}
+.fiche h2{font:600 1.3rem Georgia,serif;color:#fff;text-align:center}
+.fiche .genre{text-align:center;color:var(--or);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;margin:6px 0 12px}
+.fiche .resume{background:#10152a;border:1px solid var(--trait);border-radius:12px;padding:13px;font-size:.9rem;line-height:1.6;color:#e5e7ef;white-space:pre-line;margin:12px 0}
+.fiche .actions{display:grid;gap:9px}
+.fiche .actions a,.fiche .actions button{display:block;text-align:center;width:100%;border-radius:10px;padding:12px;font-weight:700;text-decoration:none;cursor:pointer}
+
+/* Barre du bas */
+.bas{position:fixed;bottom:0;left:0;right:0;z-index:30;display:flex;justify-content:space-around;background:rgba(14,18,34,.97);border-top:1px solid var(--trait);padding:8px 4px calc(8px + env(safe-area-inset-bottom))}
+.bas button{background:none;border:0;color:var(--doux);font-size:.66rem;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;flex:1;padding:4px 0}
+.bas button span{font-size:1.15rem}
+.bas button.actif{color:var(--or2)}
+
+.salome{position:fixed;right:14px;bottom:86px;z-index:31;background:var(--or);color:#14182a;border:0;border-radius:999px;padding:11px 15px;font-weight:700;box-shadow:0 8px 22px rgba(0,0,0,.45);cursor:pointer}
+
+/* Citations (capture 3) */
+.gen{background:var(--carte);border:1px solid var(--trait);border-radius:20px;padding:18px;margin-top:10px}
+.gen .kicker{color:var(--or);font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;font-weight:700}
+.gen h2{font:600 1.3rem Georgia,serif;margin:6px 0 14px}
+.palettes{display:flex;gap:6px;background:#0c1020;border-radius:12px;padding:4px;margin-bottom:14px}
+.palettes button{flex:1;border:0;background:none;color:var(--doux);padding:8px 4px;border-radius:9px;cursor:pointer;font-size:.8rem;font-weight:600}
+.palettes button.actif{background:var(--or);color:#14182a}
+.citation{border-radius:16px;padding:22px 18px;text-align:center;border:1px solid var(--or);margin-bottom:12px}
+.citation q{font:italic 1.1rem/1.55 Georgia,serif;display:block;quotes:none}
+.citation small{display:block;margin-top:14px;color:var(--doux);font-size:.8rem}
+.pal-gold{background:linear-gradient(145deg,#4a3516,#24190b);color:#fbe7b5}
+.pal-emerald{background:linear-gradient(145deg,#174e3b,#0b2a20);color:#d9f5e6}
+.pal-cosmic{background:linear-gradient(145deg,#3a1d6e,#120c2e);color:#eadcff}
+.pal-sunset{background:linear-gradient(145deg,#8a3b2b,#3d1420);color:#ffe2cf}
+.gen .actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+.gen .actions button{border-radius:10px;padding:12px;font-weight:700;border:1px solid var(--trait);background:var(--carte);color:var(--texte);cursor:pointer}
+.gen .actions button.vert{background:var(--vert2);border-color:var(--vert2);color:#fff}
+
+/* Publishing Desk (capture 7) */
+.desk{background:var(--fond2);border:1px solid var(--trait);border-radius:20px;padding:16px;margin-top:10px}
+.desk-entete{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.desk-entete h2{font:700 1.1rem Georgia,serif;color:var(--or2)}
+.desk-entete p{color:var(--doux);font-size:.8rem;margin-top:4px}
+.onglets{display:flex;gap:6px;margin:14px 0;background:#0c1020;border-radius:12px;padding:4px}
+.onglets button{flex:1;border:0;background:none;color:var(--doux);padding:9px 6px;border-radius:9px;cursor:pointer;font-size:.82rem;font-weight:600}
+.onglets button.actif{background:var(--or);color:#14182a}
+.tag{display:inline-block;background:rgba(212,168,67,.18);color:var(--or2);border-radius:999px;padding:2px 8px;font-size:.64rem;font-weight:700;margin:4px 4px 0 0}
+.ligne-roman{display:grid;grid-template-columns:62px 1fr;gap:12px;align-items:center;background:var(--carte);border:1px solid var(--trait);border-radius:14px;padding:10px;margin-bottom:10px}
+.ligne-roman .couv{width:62px;border-radius:5px;box-shadow:none}
+.ligne-roman b{font:600 .95rem Georgia,serif;color:#fff}
+.ligne-roman small{display:block;color:var(--doux);font-size:.76rem;margin-top:3px}
+.form{display:grid;gap:10px;margin-top:6px}
+.form label{font-size:.8rem;color:var(--doux);display:grid;gap:5px}
+.form input,.form textarea{background:#10152a;border:1px solid var(--trait);border-radius:10px;padding:10px 11px;color:var(--texte);width:100%}
+.form textarea{min-height:90px;resize:vertical}
+.form .actions{display:flex;gap:8px;justify-content:flex-end;margin-top:4px}
+.form .actions button{border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer;border:0}
+.note{font-size:.76rem;color:var(--doux);margin-top:8px}
+
+.simple{background:var(--carte);border:1px solid var(--trait);border-radius:16px;padding:16px;margin-top:10px;color:var(--doux);font-size:.92rem;line-height:1.6}
+.simple h2{font:600 1.2rem Georgia,serif;color:var(--or2);margin-bottom:8px}
+
+/* Modales */
+.voile{position:fixed;inset:0;background:rgba(5,6,14,.72);z-index:60;display:none;align-items:center;justify-content:center;padding:14px}
+.voile.ouvert{display:flex}
+.boite{background:var(--fond2);border:1px solid var(--trait);border-radius:18px;width:min(100%,560px);max-height:90vh;overflow-y:auto;padding:18px}
+.boite-entete{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.boite-entete h3{font:700 1.1rem Georgia,serif;color:var(--or2)}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="logo">B</div>
+  <div class="marque"><b>Benoli Littéraire</b><small>Maison des Univers</small></div>
+  <button class="pill" data-aller="espace">Connexion</button>
+  <button class="iconbtn" id="ouvrirMenu" aria-label="Ouvrir le menu">☰</button>
+</header>
+
+<div class="menu" id="menu" role="dialog" aria-label="Menu">
+  <div class="menu-panneau">
+    <div class="menu-entete">
+      <button class="menu-connexion" data-aller="espace">Se connecter / S'inscrire</button>
+      <button class="iconbtn" id="fermerMenu" aria-label="Fermer le menu">✕</button>
+    </div>
+    <a data-aller="accueil" class="actif">🏛️ LA MAISON (Accueil &amp; Vitrine)</a>
+    <a data-aller="bibliotheque">📚 BIBLIOTHÈQUE (Catalogue &amp; Extrait)</a>
+    <a data-aller="atelier">✒️ L'ATELIER (Coulisses &amp; Publishing Desk)</a>
+    <a data-aller="cercle">⭕ LE CERCLE (Clubs &amp; Lab d'Intrigues)</a>
+    <a data-aller="collection">🏆 MA COLLECTION (Éditions &amp; Passeport)</a>
+    <a data-aller="musiques">🎵 Musiques &amp; Chansons</a>
+    <a data-aller="quiz">🧠 Quiz : Quel héros es-tu ?</a>
+    <a data-aller="apk">📱 Application Mobile APK</a>
+    <a data-aller="citations">📸 Générateur de Citations</a>
+    <a data-aller="auteur">✍️ L'Auteur &amp; Maison des Univers</a>
+    <a data-aller="faq">❓ FAQ &amp; Aide Lecteur</a>
+  </div>
+</div>
+
+<!-- ACCUEIL -->
+<section class="vue actif" id="v-accueil">
+  <div class="arbre">
+    <span class="tag">L'arbre des histoires Benoli</span>
+    <h1>Sous l'Arbre de la <em>Littérature</em></h1>
+    <p>Bienvenue dans le royaume enchanté de <b>Benoli (Lokonon B. Tiziano)</b>. Découvre nos romans béninois, leurs chansons et retrouve les personnages vivants rassemblés sous l'arbre poétique !</p>
+    <div class="dessin" aria-hidden="true"><div class="cime"></div><div class="tronc"></div><div class="sol"></div></div>
+    <div class="carte-lecteur">
+      <span style="font-size:1.6rem">🧑‍🎓</span>
+      <div><b>Benoli &amp; Lénis</b><small>Les amis d'enfance · Elle m'appelait Chéco</small></div>
+      <button class="btn-lire" data-fiche="elle-m-appelait-checo">📖 Lire</button>
+    </div>
+  </div>
+
+  <div class="heros">
+    <div class="kicker">Bénoli Littéraire · Maison des Univers</div>
+    <h2>« Chaque livre mérite son univers. Chaque lecteur mérite une expérience. »</h2>
+    <p>Découvrez les œuvres, les nouveautés, le laboratoire d'intrigues et les coulisses de l'auteur Lokonon B. Tiziano.</p>
+    <button class="btn-or" data-aller="bibliotheque">Explorer la Bibliothèque</button><br>
+    <button class="btn-line" data-aller="atelier">🔑 Benoli Publishing Desk</button>
+  </div>
+
+  <div class="bloc-titre"><h2>Roman à la une</h2><a data-aller="bibliotheque">Édition Prestige →</a></div>
+  <div id="une"></div>
+
+  <div class="bloc-titre"><h2>Maison des Univers</h2><a data-aller="bibliotheque">Tout voir →</a></div>
+  <div class="rangee" id="rangeeAccueil"></div>
+</section>
+
+<!-- BIBLIOTHÈQUE -->
+<section class="vue" id="v-bibliotheque">
+  <div class="bloc-titre"><h2>Catalogue</h2><span class="note" id="compteur"></span></div>
+  <div class="grille" id="grilleCatalogue"></div>
+</section>
+
+<!-- PUBLISHING DESK -->
+<section class="vue" id="v-atelier">
+  <div class="desk">
+    <div class="desk-entete">
+      <div>
+        <h2>BÉNOLI PUBLISHING DESK</h2>
+        <p>Gestion éditoriale complète de votre catalogue, publications, prix et statistiques.</p>
+      </div>
+      <span class="tag">ESPACE AUTEUR PRO</span>
+    </div>
+    <div class="onglets">
+      <button class="actif" data-onglet="oeuvres">📚 Mes Œuvres <span id="nbOeuvres"></span></button>
+      <button data-onglet="chapitres">📝 Chapitres &amp; Textes</button>
+    </div>
+    <div id="panOeuvres">
+      <div class="bloc-titre" style="margin-top:0">
+        <div>
+          <h2 style="font-size:1.05rem">Gestion du Catalogue Éditorial</h2>
+          <p class="note">Créez, modifiez et organisez vos romans et leurs différentes éditions (Standard, Prestige, Collector).</p>
+        </div>
+        <button class="btn-or" id="btnNouveau">+ Créer un nouveau roman</button>
+      </div>
+      <div id="listeDesk"></div>
+    </div>
+    <div id="panChapitres" style="display:none">
+      <div class="simple">Écris et organise les chapitres de tes romans. Choisis un roman dans « Mes Œuvres » pour y ajouter un texte.</div>
+    </div>
+  </div>
+</section>
+
+<section class="vue" id="v-cercle"><div class="simple"><h2>Le Cercle</h2>Clubs de lecture et laboratoire d'intrigues. Les discussions arrivent bientôt.</div></section>
+<section class="vue" id="v-collection"><div class="simple"><h2>Ma Collection</h2>Retrouve ici les éditions que tu possèdes et ton passeport de lecteur.</div></section>
+<section class="vue" id="v-musiques"><div class="simple"><h2>Musiques &amp; Chansons</h2>Les chansons associées aux romans arrivent bientôt.</div></section>
+<section class="vue" id="v-quiz"><div class="simple"><h2>Quiz : Quel héros es-tu ?</h2>Réponds à quelques questions pour découvrir le personnage qui te ressemble.</div></section>
+<section class="vue" id="v-apk"><div class="simple"><h2>Application Mobile APK</h2>Installe Benoli Littéraire sur ton écran d'accueil pour lire hors-ligne.</div></section>
+
+<!-- CITATIONS -->
+<section class="vue" id="v-citations">
+  <div class="gen">
+    <div class="kicker">Inspiration &amp; statut WhatsApp</div>
+    <h2>Générateur de Citations Benoli</h2>
+    <div class="palettes" id="palettes">
+      <button class="actif" data-pal="gold">Gold</button>
+      <button data-pal="emerald">Emerald</button>
+      <button data-pal="cosmic">Cosmic</button>
+      <button data-pal="sunset">Sunset</button>
+    </div>
+    <div class="citation pal-gold" id="citationBox"><q id="citationTexte"></q><small id="citationAuteur"></small></div>
+    <div class="actions">
+      <button id="citationSuivante">↻ Citation suivante</button>
+      <button class="vert" id="citationCopier">⧉ Copier le texte</button>
+    </div>
+  </div>
+</section>
+
+<section class="vue" id="v-auteur"><div class="simple"><h2>L'Auteur &amp; Maison des Univers</h2>Lokonon B. Tiziano, auteur béninois. Benoli Littéraire réunit ses romans, ses personnages et ses univers.</div></section>
+<section class="vue" id="v-faq">
+  <div class="simple"><h2>FAQ &amp; Aide Lecteur</h2>
+    <p><b>Comment acheter un roman ?</b> Ouvre sa fiche, puis clique sur « Acheter le roman ».</p><br>
+    <p><b>Comment payer ?</b> Suis les instructions affichées sur la fiche. Ne communique jamais ton code secret.</p>
+  </div>
+</section>
+<section class="vue" id="v-espace"><div class="simple"><h2>Se connecter / S'inscrire</h2>Crée ton espace lecteur pour retrouver tes lectures et tes récompenses.</div></section>
+
+<nav class="bas" aria-label="Navigation">
+  <button class="actif" data-aller="accueil"><span>🏛️</span>Maison</button>
+  <button data-aller="bibliotheque"><span>📚</span>Biblio</button>
+  <button data-aller="atelier"><span>✒️</span>Atelier</button>
+  <button data-aller="citations"><span>📸</span>Citations</button>
+  <button data-aller="faq"><span>❓</span>Aide</button>
+</nav>
+
+<button class="salome" id="salome">💬 Assistant Salomé</button>
+
+<!-- Ajout de roman -->
+<div class="voile" id="voileRoman">
+  <div class="boite">
+    <div class="boite-entete"><h3>Ajouter un roman</h3><button class="iconbtn" id="fermerRoman" aria-label="Fermer">✕</button></div>
+    <form class="form" id="formRoman">
+      <label>Titre<input name="titre" required></label>
+      <label>Sous-titre<input name="sousTitre"></label>
+      <label>Prix (FCFA)<input name="prix" type="number" min="0" value="1000"></label>
+      <label>Résumé<textarea name="resume"></textarea></label>
+      <label>Lien d'achat<input name="lienAchat" type="url" placeholder="https://"></label>
+      <div class="actions">
+        <button type="button" class="pill" id="annulerRoman">Annuler</button>
+        <button type="submit" class="btn-or">Enregistrer le roman</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Fiche roman -->
+<div class="voile" id="voileFiche"><div class="boite" id="ficheContenu"></div></div>
+
+<script>
+const ROMANS = [
+  {id:"elle-m-appelait-checo", titre:"Elle m'appelait Chéco", sousTitre:"Je croyais être son ami jusqu'à ce regard.", prix:1000, couverture:"Chéco.png", lienAchat:"https://qlfzgouk.mychariow.shop/prd_5wyolo5v", resume:"Depuis le collège, Benoli et Lénis étaient inséparables. Mais tout change à l'université, quand leur relation commence à évoluer."},
+  {id:"cobi", titre:"Cobi", sousTitre:"Et si l'amour ne suffisait pas à nous sauver ?", prix:1000, couverture:"Cobi.png", lienAchat:"https://qlfzgouk.mychariow.shop/prd_364l1nm8", resume:"Bienvenue et Belvida se disputent la première place depuis le lycée. À l'université, le destin les force à collaborer."},
+  {id:"je-ne-suis-pas", titre:"Je ne suis pas ce qu'ils ont fait de moi", sousTitre:"", prix:1000, couverture:"Je-ne-suis-pas-ce-qu'ils-ont-fait-de-moi.png", lienAchat:"https://qlfzgouk.mychariow.shop/prd_s2swlyhj", resume:"Lenis est belle, mais derrière ce visage se cache une jeune femme déterminée à prouver sa valeur."},
+  {id:"ce-que-tu-m-as-coute", titre:"Ce que tu m'as coûté", sousTitre:"Certaines blessures ne se voient pas… mais elles coûtent tout", prix:1000, couverture:"Ce-que-tu-m'as-coûté.jpg", lienAchat:"https://qlfzgouk.mychariow.shop/prd_eg8hrg1t", resume:"Kévin a quinze ans et un rêve. Puis il rencontre Mélissa, qui le quitte sans un mot."},
+  {id:"elle-choisit-mal", titre:"Elle choisit mal, mais c'est ta faute", sousTitre:"Portrait d'une génération amoureuse perdue", prix:1000, couverture:"Elle-choisi-mal-mais-c'est-ta-faute.jpg", lienAchat:"https://qlfzgouk.mychariow.shop/prd_2dwwr8zl", resume:"Jade a une liste. Pourtant, c'est Darel, charismatique et imprévisible, qui lui fait oublier ses règles."},
+  {id:"la-maison-d-en-face", titre:"La Maison d'en face", sousTitre:"", prix:1000, couverture:"La-maison-d'en-face.png", lienAchat:"https://qlfzgouk.mychariow.shop/prd_4r49bb5o", resume:"La mort mystérieuse de Richard Dossou bouleverse la vie de son épouse, Élodie."},
+  {id:"le-coeur-de-fridaous", titre:"Le Cœur de Fridaous", sousTitre:"", prix:1000, couverture:"Le-coeur-de-Fridaous.jpg", lienAchat:"https://qlfzgouk.mychariow.shop/prd_s0tk99qc", resume:"Fridaous, jeune femme discrète de Cotonou, apprend à se construire et à prendre sa place."},
+  {id:"j-ai-appris-a-t-aimer-trop-tard", titre:"J'ai appris à t'aimer trop tard", sousTitre:"Certaines rencontres arrivent quand on ne croit plus à l'amour.", prix:1000, couverture:"J-ai-appris-a-t-aimer-trop-tard.webp", lienAchat:"https://qlfzgouk.mychariow.shop/prd_lzed99ld", resume:"Après cinq déceptions, Samuel ne veut plus croire à l'amour. Puis il rencontre Juanita à l'université."}
+];
+
+const CITATIONS = [
+  {texte:"Certaines histoires commencent bien avant qu'on ne réalise qu'on est amoureux.", auteur:"Lokonon B. Tiziano", roman:"Elle m'appelait Chéco"},
+  {texte:"Chaque livre mérite son univers. Chaque lecteur mérite une expérience.", auteur:"Benoli Littéraire", roman:"Maison des Univers"},
+  {texte:"Parfois, une rencontre suffit à tout changer.", auteur:"Lokonon B. Tiziano", roman:"J'ai appris à t'aimer trop tard"}
+];
+
+const $ = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
+
+function aller(vue){
+  $$('section.vue').forEach(s => s.classList.toggle('actif', s.id === 'v-' + vue));
+  $$('.bas button').forEach(b => b.classList.toggle('actif', b.dataset.aller === vue));
+  $$('.menu-panneau a').forEach(a => a.classList.toggle('actif', a.dataset.aller === vue));
+  $('#menu').classList.remove('ouvert');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-aller]');
+  if (t){ e.preventDefault(); aller(t.dataset.aller); }
+});
+$('#ouvrirMenu').onclick = () => $('#menu').classList.add('ouvert');
+$('#fermerMenu').onclick = () => $('#menu').classList.remove('ouvert');
+$('#menu').onclick = e => { if (e.target.id === 'menu') $('#menu').classList.remove('ouvert'); };
+
+function couvHTML(r){
+  return `<div class="couv"><img src="${r.couverture}" alt="Couverture de ${r.titre}" onerror="this.remove()"><div class="sans-image">${r.titre}</div><span class="prix">${r.prix} FCFA</span></div>`;
+}
+
+function rendreAccueil(){
+  const premier = ROMANS[0];
+  $('#une').innerHTML = `<div class="vedette" data-fiche="${premier.id}"><div style="width:120px;flex:none">${couvHTML(premier)}</div><div><h3 style="font:600 1.15rem Georgia,serif;color:#fff">${premier.titre}</h3><p style="color:var(--doux);font-size:.84rem;margin:6px 0 10px">${premier.sousTitre}</p><span class="btn-or" style="font-size:.82rem;padding:9px 13px">Voir la fiche</span></div></div>`;
+  $('#rangeeAccueil').innerHTML = ROMANS.map(r => `<div data-fiche="${r.id}" style="flex:none;width:138px;cursor:pointer">${couvHTML(r)}</div>`).join('');
+}
+
+function rendreCatalogue(){
+  $('#compteur').textContent = ROMANS.length + ' romans';
+  $('#grilleCatalogue').innerHTML = ROMANS.map(r => `<div class="carte-roman" data-fiche="${r.id}">${couvHTML(r)}<div class="info"><h3>${r.titre}</h3><p>${r.sousTitre || 'Roman'}</p></div></div>`).join('');
+}
+
+function ouvrirFiche(id){
+  const r = ROMANS.find(x => x.id === id); if (!r) return;
+  $('#ficheContenu').innerHTML = `<div class="boite-entete"><h3>Fiche du roman</h3><button class="iconbtn" id="fermerFiche" aria-label="Fermer">✕</button></div>
+    <div class="fiche"><div style="width:170px;margin:0 auto 14px">${couvHTML(r)}</div>
+    <div class="genre">Roman · ${r.prix} FCFA</div><h2>${r.titre}</h2>
+    ${r.sousTitre ? `<p style="text-align:center;color:var(--or2);font-style:italic;margin-top:6px">« ${r.sousTitre} »</p>` : ''}
+    <div class="resume">${r.resume}</div>
+    <div class="actions"><button class="btn-line" type="button">Lire l'extrait</button>
+    <a class="btn-or" href="${r.lienAchat}" target="_blank" rel="noopener">Acheter le roman (${r.prix} FCFA)</a></div></div>`;
+  $('#voileFiche').classList.add('ouvert');
+  $('#fermerFiche').onclick = () => $('#voileFiche').classList.remove('ouvert');
+}
+$('#voileFiche').onclick = e => { if (e.target.id === 'voileFiche') e.currentTarget.classList.remove('ouvert'); };
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-fiche]');
+  if (t) ouvrirFiche(t.dataset.fiche);
+});
+
+function rendreDesk(){
+  $('#nbOeuvres').textContent = ROMANS.length;
+  $('#listeDesk').innerHTML = ROMANS.map(r => `<div class="ligne-roman">${couvHTML(r)}<div><b>${r.titre}</b><small>${r.sousTitre || 'Roman'}</small><span class="tag">Standard</span><span class="tag">${r.prix} FCFA</span></div></div>`).join('');
+}
+$('#btnNouveau').onclick = () => $('#voileRoman').classList.add('ouvert');
+$('#fermerRoman').onclick = $('#annulerRoman').onclick = () => $('#voileRoman').classList.remove('ouvert');
+$('#formRoman').onsubmit = e => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  ROMANS.push({
+    id: 'nouveau-' + Date.now(),
+    titre: f.get('titre'),
+    sousTitre: f.get('sousTitre') || '',
+    prix: Number(f.get('prix')) || 1000,
+    couverture: '',
+    lienAchat: f.get('lienAchat') || '#',
+    resume: f.get('resume') || ''
+  });
+  e.target.reset();
+  $('#voileRoman').classList.remove('ouvert');
+  rendreAccueil(); rendreCatalogue(); rendreDesk();
+};
+document.querySelectorAll('[data-onglet]').forEach(b => b.onclick = () => {
+  document.querySelectorAll('[data-onglet]').forEach(x => x.classList.toggle('actif', x === b));
+  $('#panOeuvres').style.display = b.dataset.onglet === 'oeuvres' ? '' : 'none';
+  $('#panChapitres').style.display = b.dataset.onglet === 'chapitres' ? '' : 'none';
+});
+
+let indexCitation = 0;
+function afficherCitation(){
+  const c = CITATIONS[indexCitation];
+  $('#citationTexte').textContent = '« ' + c.texte + ' »';
+  $('#citationAuteur').textContent = c.auteur + ' · ' + c.roman;
+}
+$('#citationSuivante').onclick = () => { indexCitation = (indexCitation + 1) % CITATIONS.length; afficherCitation(); };
+$('#citationCopier').onclick = () => {
+  const c = CITATIONS[indexCitation];
+  navigator.clipboard?.writeText(c.texte + ' — ' + c.auteur);
+  $('#citationCopier').textContent = '✓ Copié';
+  setTimeout(() => $('#citationCopier').textContent = '⧉ Copier le texte', 1500);
+};
+$('#palettes').onclick = e => {
+  const b = e.target.closest('[data-pal]'); if (!b) return;
+  $$('#palettes button').forEach(x => x.classList.toggle('actif', x === b));
+  $('#citationBox').className = 'citation pal-' + b.dataset.pal;
+};
+$('#salome').onclick = () => alert('Assistant Salomé : bientôt disponible.');
+
+rendreAccueil(); rendreCatalogue(); rendreDesk(); afficherCitation();
+</script>
+</body>
+</html>
