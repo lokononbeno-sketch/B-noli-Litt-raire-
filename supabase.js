@@ -1,4 +1,4 @@
-// Liaison Supabase pour Benoli Littéraire (étape 1 : catalogue des romans)
+// Liaison Supabase pour Benoli Littéraire
 // Les clés « publishable » sont faites pour être dans le navigateur : sans danger.
 const SUPABASE_URL = 'https://fjeqhqlmjagrknupgvyu.supabase.co';
 const SUPABASE_CLE = 'sb_publishable_gisDyt1z22eLMUwmK2Dvxg_azkS7Pte';
@@ -23,7 +23,7 @@ async function chargerRomansSupabase() {
     console.warn('Catalogue Supabase non chargé :', error && error.message);
     return;
   }
-  // On garde les couvertures déjà connues dans index.html (couverture_url est vide en base)
+  // On garde les couvertures déjà connues dans index.html (couverture_url est vide en base pour les 8 premiers)
   const couvertures = {};
   ROMANS.forEach(r => { couvertures[r.id] = r.couverture; });
   // On garde aussi les romans ajoutés localement depuis le Publishing Desk
@@ -36,12 +36,38 @@ async function chargerRomansSupabase() {
     prix: r.prix,
     couverture: r.couverture_url || couvertures[r.id] || '',
     lienAchat: r.lien_achat || '',
-    resume: r.resume || ''
+    resume: r.resume || '',
+    extrait: r.extrait || ''
   }));
   ROMANS.push(...locaux);
   rendreAccueil();
   rendreCatalogue();
   rendreDesk();
 }
+
+// Bouton « Lire l'extrait » de la fiche d'un roman
+const ouvrirFicheOrigine = ouvrirFiche;
+ouvrirFiche = function (id) {
+  ouvrirFicheOrigine(id);
+  const r = ROMANS.find(x => x.id === id);
+  const bouton = document.querySelector('#ficheContenu .actions button');
+  const resume = document.querySelector('#ficheContenu .resume');
+  if (!r || !bouton || !resume) return;
+  if (!r.extrait) { bouton.style.display = 'none'; return; }
+  let boite = null;
+  bouton.onclick = () => {
+    if (boite) {
+      boite.remove();
+      boite = null;
+      bouton.textContent = "Lire l'extrait";
+      return;
+    }
+    boite = document.createElement('div');
+    boite.className = 'resume';
+    boite.textContent = r.extrait;
+    resume.after(boite);
+    bouton.textContent = "Masquer l'extrait";
+  };
+};
 
 chargerRomansSupabase();
