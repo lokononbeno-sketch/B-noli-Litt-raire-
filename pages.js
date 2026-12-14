@@ -141,7 +141,7 @@
     <h2>Benoli Lokonon</h2><div class="genre">Nom de plume : Lokonon B. Tiziano</div>
     <div class="au-bio">${BIO.map(p => `<p>${esc(p)}</p>`).join('')}</div>
     <h3 class="serif" style="color:var(--or2);margin:14px 0 8px;font-family:Georgia,serif">Me contacter</h3>
-    <div class="actions">${WHATSAPP.map((w, k) => `<a class="${k ? 'btn-line' : 'btn-or'}" href="https://wa.me/${w.numero}" target="_blank" rel="noopener">WhatsApp ${esc(w.affiche)}</a>`).join('')}</div></div>`;
+    <div class="actions">${WHATSAPP.map((w, k) => `<a class="${k ? 'btn-line' : 'btn-or'}" href="https://wa.me/${w.numero}" target="_blank" rel="noopener">WhatsApp ${esc(w.affiche)}</a>`).join('')}<a class="btn-line" href="https://www.facebook.com/share/1ALPW31EJz/" target="_blank" rel="noopener noreferrer">Facebook · Bénoli LOKONON</a></div></div>`;
 
   /* ---------------- MUSIQUES ---------------- */
   const CHANSONS = [
