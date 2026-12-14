@@ -71,3 +71,8 @@ ouvrirFiche = function (id) {
 };
 
 chargerRomansSupabase();
+
+// Pages de contenu (Quiz, Auteur, Musiques)
+const scriptPages = document.createElement('script');
+scriptPages.src = 'pages.js';
+document.body.appendChild(scriptPages);
