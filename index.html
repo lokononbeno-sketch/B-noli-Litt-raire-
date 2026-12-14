@@ -318,6 +318,33 @@ const ROMANS = [
   {id:"j-ai-appris-a-t-aimer-trop-tard", titre:"J'ai appris à t'aimer trop tard", sousTitre:"Certaines rencontres arrivent quand on ne croit plus à l'amour.", prix:1000, couverture:"J-ai-appris-a-t-aimer-trop-tard.webp", lienAchat:"https://qlfzgouk.mychariow.shop/prd_lzed99ld", resume:"Après cinq déceptions, Samuel ne veut plus croire à l'amour. Puis il rencontre Juanita à l'université."}
 ];
 
+// Les romans créés depuis le Publishing Desk sont conservés sur cet appareil.
+// Les huit romans d'origine restent définis dans le code et ne sont jamais écrasés.
+const CLE_ROMANS_AJOUTES = 'benoli:romans-ajoutes:v1';
+function chargerRomansAjoutes() {
+  try {
+    const donnees = JSON.parse(localStorage.getItem(CLE_ROMANS_AJOUTES) || '[]');
+    if (!Array.isArray(donnees)) return [];
+    return donnees.filter(r => r && typeof r.id === 'string'
+      && r.id.startsWith('nouveau-') && typeof r.titre === 'string' && r.titre.trim());
+  } catch (erreur) {
+    console.warn('Catalogue local indisponible :', erreur);
+    return [];
+  }
+}
+function sauvegarderRomansAjoutes() {
+  try {
+    localStorage.setItem(CLE_ROMANS_AJOUTES, JSON.stringify(
+      ROMANS.filter(r => r.id.startsWith('nouveau-'))
+    ));
+    return true;
+  } catch (erreur) {
+    console.error('Impossible de sauvegarder le catalogue :', erreur);
+    return false;
+  }
+}
+ROMANS.push(...chargerRomansAjoutes());
+
 const CITATIONS = [
   {texte:"Certaines histoires commencent bien avant qu'on ne réalise qu'on est amoureux.", auteur:"Lokonon B. Tiziano", roman:"Elle m'appelait Chéco"},
   {texte:"Chaque livre mérite son univers. Chaque lecteur mérite une expérience.", auteur:"Benoli Littéraire", roman:"Maison des Univers"},
@@ -390,12 +417,14 @@ $('#formRoman').onsubmit = e => {
     sousTitre: f.get('sousTitre') || '',
     prix: Number(f.get('prix')) || 1000,
     couverture: '',
-    lienAchat: f.get('lienAchat') || '#',
+    lienAchat: f.get('lienAchat') || '',
     resume: f.get('resume') || ''
   });
+  const sauvegardeOk = sauvegarderRomansAjoutes();
   e.target.reset();
   $('#voileRoman').classList.remove('ouvert');
   rendreAccueil(); rendreCatalogue(); rendreDesk();
+  if (!sauvegardeOk) alert('Le roman est visible pour cette session, mais sa sauvegarde sur cet appareil a échoué.');
 };
 document.querySelectorAll('[data-onglet]').forEach(b => b.onclick = () => {
   document.querySelectorAll('[data-onglet]').forEach(x => x.classList.toggle('actif', x === b));
