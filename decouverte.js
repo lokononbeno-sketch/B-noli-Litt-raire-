@@ -1,5 +1,6 @@
-// Benoli Littéraire : Pensées pour la vie, Le Cercle, Ma Collection, fond d'accueil et logo
+// Benoli Littéraire : Pensées pour la vie, Le Cercle, Ma Collection
 // Remplit les sections de index.html sans changer l'interface existante.
+// (Le fond d'accueil, le logo et l'icône sont gérés directement dans index.html.)
 (function () {
   'use strict';
   const $ = s => document.querySelector(s);
@@ -8,10 +9,6 @@
 
   const style = document.createElement('style');
   style.textContent = `
-    /* Fond de la page d'accueil : ta photo, assombrie pour garder le texte et les couvertures lisibles */
-    body.fond-accueil::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
-      background:linear-gradient(rgba(8,10,24,.74),rgba(8,10,24,.88)),url(216617.png) center 18%/cover no-repeat}
-    body.fond-accueil .arbre{background:rgba(16,20,38,.6)}
     #v-accueil .dessin{display:none}
     .dc{max-width:560px;margin:auto;padding-bottom:30px}
     .dc h2{font:700 1.5rem Georgia,serif;color:#fff;margin:6px 0 4px}
@@ -64,35 +61,11 @@
     if (el) { el.className = 'statut ' + type; el.textContent = texte; }
   };
 
-  /* ================= FOND D'ACCUEIL, LOGO ET ICÔNE ================= */
-  (function habillage() {
-    if ($('#v-accueil').classList.contains('actif')) document.body.classList.add('fond-accueil');
-    const logo = $('header.top .logo');
-    if (logo) {
-      const im = new Image();
-      im.alt = 'Benoli Littéraire';
-      im.onload = () => {
-        logo.textContent = '';
-        logo.style.padding = '0';
-        logo.style.background = 'none';
-        im.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block';
-        logo.appendChild(im);
-      };
-      im.src = '216616.png';
-    }
-    ['icon', 'apple-touch-icon'].forEach(rel => {
-      const l = document.createElement('link');
-      l.rel = rel; l.href = '216616.png';
-      document.head.appendChild(l);
-    });
-  })();
-
   /* ================= NAVIGATION : nouvelles vues ================= */
   const RENDUS = {};
   const allerOrigine = aller;
   aller = function (vue) {
     allerOrigine(vue);
-    document.body.classList.toggle('fond-accueil', vue === 'accueil');
     if (RENDUS[vue]) RENDUS[vue]();
   };
   const lienCitations = document.querySelector('.menu-panneau a[data-aller="citations"]');
