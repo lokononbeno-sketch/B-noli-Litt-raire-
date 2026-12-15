@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0e1222">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="file_00000000cfc08243a67681df4c3800f5.png">
 <title>Benoli Littéraire · Maison des Univers</title>
 <style>
 :root{
@@ -17,7 +19,8 @@ button,input,textarea{font:inherit;color:inherit}
 
 /* Barre du haut */
 .top{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--trait);position:sticky;top:0;background:rgba(14,18,34,.95);backdrop-filter:blur(10px);z-index:20}
-.logo{width:40px;height:40px;border-radius:50%;background:var(--or);color:#14182a;display:grid;place-items:center;font:700 1.2rem Georgia,serif;flex:none}
+.logo{width:44px;height:44px;border-radius:12px;overflow:hidden;border:1px solid var(--or);background:#080d20;display:grid;place-items:center;flex:none;box-shadow:0 0 14px rgba(212,168,67,.22)}
+.logo img{width:100%;height:100%;object-fit:cover;display:block}
 .marque{flex:1;min-width:0}
 .marque b{display:block;font:700 1rem/1.05 Georgia,serif;color:var(--or2)}
 .marque small{color:var(--or);font-size:.64rem;letter-spacing:.12em;text-transform:uppercase}
@@ -39,13 +42,16 @@ section.vue{display:none;padding:14px 14px 0;max-width:720px;margin:0 auto}
 section.vue.actif{display:block}
 
 /* Arbre d'accueil (capture 1) */
-.arbre{position:relative;overflow:hidden;background:linear-gradient(160deg,#171a30,#101426);border:1px solid var(--trait);border-radius:20px;padding:22px 20px;margin-top:8px}
+.arbre{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(180deg,rgba(8,12,29,.72),rgba(8,12,29,.90)),url("file_0000000050d481f48e9d7e1a5227f9bd.png") center 30%/cover no-repeat;border:1px solid var(--trait);border-radius:20px;padding:22px 20px;margin-top:8px;min-height:420px;box-shadow:0 12px 32px rgba(0,0,0,.32)}
+.arbre>*{position:relative;z-index:1}
+.arbre h1{ text-shadow:0 2px 14px rgba(0,0,0,.65)}
+.arbre p{color:#f0eee8;text-shadow:0 1px 8px rgba(0,0,0,.8)}
 .arbre .tag{display:inline-block;color:var(--or2);border:1px solid var(--trait);border-radius:999px;padding:5px 11px;font-size:.66rem;letter-spacing:.12em;text-transform:uppercase}
 .arbre h1{font:700 2rem/1.1 Georgia,serif;margin:14px 0 10px;color:#fff}
 .arbre h1 em{color:var(--or2);font-weight:600}
 .arbre p{color:var(--doux);font-size:.92rem;line-height:1.6}
 .arbre p b{color:var(--or2)}
-.dessin{position:relative;height:150px;margin:14px 0 4px}
+.dessin{display:none}
 .dessin .cime{position:absolute;left:50%;top:0;transform:translateX(-50%);width:200px;height:120px;border-radius:50%;background:radial-gradient(circle at 35% 40%,#3f8a57,#1f5a3b 70%)}
 .dessin .tronc{position:absolute;left:50%;top:70px;transform:translateX(-50%);width:16px;height:80px;border-radius:8px;background:linear-gradient(90deg,#4b2c17,#b06d36,#5a3319)}
 .dessin .sol{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:240px;height:16px;border-radius:50%;background:#132d22}
@@ -150,7 +156,7 @@ section.vue.actif{display:block}
 <body>
 
 <header class="top">
-  <div class="logo">B</div>
+  <div class="logo"><img src="file_00000000cfc08243a67681df4c3800f5.png" alt="Logo Benoli Littéraire"></div>
   <div class="marque"><b>Benoli Littéraire</b><small>Maison des Univers</small></div>
   <button class="pill" data-aller="espace">Connexion</button>
   <button class="iconbtn" id="ouvrirMenu" aria-label="Ouvrir le menu">☰</button>
