@@ -1,5 +1,6 @@
 // Espace lecteur de Benoli Littéraire : inscription, connexion, profil
 // Remplit la section « Connexion » déjà prévue dans index.html (l'interface ne change pas).
+// Une fois connecté, l'affichage du profil est confié à profil.js (si disponible).
 (function () {
   'use strict';
   const zone = document.querySelector('#v-espace');
@@ -108,6 +109,11 @@
       const { data: { session } } = await sb.auth.getSession();
       if (!session) { pastille(null); formulaireAuth(); return; }
       const user = session.user;
+      // Profil complet (photo, bibliothèque, badges) : confié à profil.js
+      if (window.ProfilBenoli) {
+        await window.ProfilBenoli.afficher(zone, { user, pastille });
+        return;
+      }
       const [pub, priv] = await Promise.all([
         sb.from('reader_profiles').select('pseudonym,gender').eq('id', user.id).maybeSingle(),
         sb.from('reader_private_profiles').select('first_name,last_name,whatsapp,facebook_url,residence').eq('id', user.id).maybeSingle()
@@ -158,6 +164,8 @@
   });
 
   zone.addEventListener('submit', async e => {
+    // Les formulaires du profil (identifiants « pf-… ») sont gérés par profil.js
+    if (e.target.id && e.target.id.indexOf('pf-') === 0) return;
     e.preventDefault();
     if (occupe) return;
     occupe = true;
@@ -205,7 +213,6 @@
         if (data.session && data.user) {
           await enregistrerProfil(data.user, v);
           await afficher();
-          statut('Ton compte a été créé !', 'ok');
         } else {
           statut('Compte créé ! Vérifie ta boîte e-mail pour confirmer ton adresse, puis connecte-toi.', 'ok');
           if (bouton) { bouton.disabled = false; bouton.textContent = texteBouton; }
