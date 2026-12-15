@@ -86,8 +86,8 @@ function remplacerImages() {
 }
 
 // Pages de contenu (Quiz, Auteur, Musiques), espace lecteur (connexion, profil),
-// puis Pensées, Cercle, Collection, bannière et logo
-['pages.js', 'compte.js', 'decouverte.js'].forEach(fichier => {
+// puis Pensées, Cercle, Collection et l'animation d'arrière-plan de l'accueil
+['pages.js', 'compte.js', 'decouverte.js', 'animation.js'].forEach(fichier => {
   const s = document.createElement('script');
   s.src = fichier;
   s.async = false;
