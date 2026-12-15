@@ -72,7 +72,10 @@ ouvrirFiche = function (id) {
 
 chargerRomansSupabase();
 
-// Pages de contenu (Quiz, Auteur, Musiques)
-const scriptPages = document.createElement('script');
-scriptPages.src = 'pages.js';
-document.body.appendChild(scriptPages);
+// Pages de contenu (Quiz, Auteur, Musiques) puis espace lecteur (connexion, profil)
+['pages.js', 'compte.js'].forEach(fichier => {
+  const s = document.createElement('script');
+  s.src = fichier;
+  s.async = false;
+  document.body.appendChild(s);
+});
