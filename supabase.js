@@ -72,12 +72,11 @@ ouvrirFiche = function (id) {
 
 chargerRomansSupabase();
 
-// Anciens noms d'images -> images téléversées dans le dépôt (photo d'auteur, pochettes des musiques)
+// Pochettes des musiques : anciens noms d'images -> images présentes dans le dépôt
 const NOUVELLES_IMAGES = {
-  'auteur.jpg': '190627.jpg',
-  'Chéco.png': '190612.png',
-  "La-maison-d'en-face.png": '190616.png',
-  "Je-ne-suis-pas-ce-qu'ils-ont-fait-de-moi.png": '190614.png'
+  'Chéco.png': 'checo.png',
+  "La-maison-d'en-face.png": 'file_000000005bbc81f48ab1f9cf743b2dd4.png',
+  "Je-ne-suis-pas-ce-qu'ils-ont-fait-de-moi.png": 'je-ne-suis-pas.png'
 };
 function remplacerImages() {
   document.querySelectorAll('#v-auteur img, #v-musiques img').forEach(img => {
