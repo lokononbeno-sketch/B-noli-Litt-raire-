@@ -94,3 +94,21 @@ function remplacerImages() {
   if (fichier === 'pages.js') s.onload = remplacerImages;
   document.body.appendChild(s);
 });
+
+// Installation de l'application (Android / Chrome) : manifeste + service worker
+(function installerApplication() {
+  if (!document.querySelector('link[rel="manifest"]')) {
+    const manifeste = document.createElement('link');
+    manifeste.rel = 'manifest';
+    manifeste.href = 'manifest.json';
+    document.head.appendChild(manifeste);
+  }
+  const mobile = document.createElement('meta');
+  mobile.name = 'mobile-web-app-capable';
+  mobile.content = 'yes';
+  document.head.appendChild(mobile);
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(erreur =>
+      console.warn("Service worker non enregistré :", erreur));
+  }
+})();
