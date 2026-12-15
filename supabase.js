@@ -23,7 +23,7 @@ async function chargerRomansSupabase() {
     console.warn('Catalogue Supabase non chargé :', error && error.message);
     return;
   }
-  // On garde les couvertures déjà connues dans index.html (couverture_url est vide en base pour les 8 premiers)
+  // On garde les couvertures déjà connues dans index.html si la base n'en a pas
   const couvertures = {};
   ROMANS.forEach(r => { couvertures[r.id] = r.couverture; });
   // On garde aussi les romans ajoutés localement depuis le Publishing Desk
@@ -72,10 +72,25 @@ ouvrirFiche = function (id) {
 
 chargerRomansSupabase();
 
+// Anciens noms d'images -> images téléversées dans le dépôt (photo d'auteur, pochettes des musiques)
+const NOUVELLES_IMAGES = {
+  'auteur.jpg': '190627.jpg',
+  'Chéco.png': '190612.png',
+  "La-maison-d'en-face.png": '190616.png',
+  "Je-ne-suis-pas-ce-qu'ils-ont-fait-de-moi.png": '190614.png'
+};
+function remplacerImages() {
+  document.querySelectorAll('#v-auteur img, #v-musiques img').forEach(img => {
+    const nom = decodeURIComponent((img.getAttribute('src') || '').split('/').pop());
+    if (NOUVELLES_IMAGES[nom]) img.src = NOUVELLES_IMAGES[nom];
+  });
+}
+
 // Pages de contenu (Quiz, Auteur, Musiques) puis espace lecteur (connexion, profil)
 ['pages.js', 'compte.js'].forEach(fichier => {
   const s = document.createElement('script');
   s.src = fichier;
   s.async = false;
+  if (fichier === 'pages.js') s.onload = remplacerImages;
   document.body.appendChild(s);
 });
