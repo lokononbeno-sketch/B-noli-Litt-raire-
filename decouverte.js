@@ -1,4 +1,4 @@
-// Benoli Littéraire : Pensées pour la vie, Le Cercle, Ma Collection, bannière d'accueil et logo
+// Benoli Littéraire : Pensées pour la vie, Le Cercle, Ma Collection, fond d'accueil et logo
 // Remplit les sections de index.html sans changer l'interface existante.
 (function () {
   'use strict';
@@ -8,7 +8,11 @@
 
   const style = document.createElement('style');
   style.textContent = `
-    .banniere{display:block;width:100%;border-radius:16px;margin:14px 0 6px;border:1px solid var(--trait)}
+    /* Fond de la page d'accueil : ta photo, assombrie pour garder le texte et les couvertures lisibles */
+    body.fond-accueil::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
+      background:linear-gradient(rgba(8,10,24,.74),rgba(8,10,24,.88)),url(216617.png) center 18%/cover no-repeat}
+    body.fond-accueil .arbre{background:rgba(16,20,38,.6)}
+    #v-accueil .dessin{display:none}
     .dc{max-width:560px;margin:auto;padding-bottom:30px}
     .dc h2{font:700 1.5rem Georgia,serif;color:#fff;margin:6px 0 4px}
     .dc .doux{color:var(--doux);font-size:.9rem;margin-bottom:12px;line-height:1.5}
@@ -60,16 +64,9 @@
     if (el) { el.className = 'statut ' + type; el.textContent = texte; }
   };
 
-  /* ================= BANNIÈRE D'ACCUEIL ET LOGO ================= */
+  /* ================= FOND D'ACCUEIL, LOGO ET ICÔNE ================= */
   (function habillage() {
-    const dessin = $('#v-accueil .dessin');
-    if (dessin) {
-      const im = new Image();
-      im.className = 'banniere';
-      im.alt = 'Benoli Littéraire : des histoires, des émotions, un univers';
-      im.onload = () => { dessin.replaceWith(im); };
-      im.src = '216617.png';
-    }
+    if ($('#v-accueil').classList.contains('actif')) document.body.classList.add('fond-accueil');
     const logo = $('header.top .logo');
     if (logo) {
       const im = new Image();
@@ -95,6 +92,7 @@
   const allerOrigine = aller;
   aller = function (vue) {
     allerOrigine(vue);
+    document.body.classList.toggle('fond-accueil', vue === 'accueil');
     if (RENDUS[vue]) RENDUS[vue]();
   };
   const lienCitations = document.querySelector('.menu-panneau a[data-aller="citations"]');
