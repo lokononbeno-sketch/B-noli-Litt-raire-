@@ -11,7 +11,17 @@
   "background_color": "#0e1222",
   "theme_color": "#0e1222",
   "icons": [
-    { "src": "216616.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "216616.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+    {
+      "src": "file_00000000cfc08243a67681df4c3800f5.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "file_00000000cfc08243a67681df4c3800f5.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
   ]
 }
