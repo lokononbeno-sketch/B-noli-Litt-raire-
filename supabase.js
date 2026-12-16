@@ -85,10 +85,11 @@ function remplacerImages() {
   });
 }
 
-// Pages de contenu (Quiz, Auteur, Musiques), profil du lecteur (photo, bibliothèque, badges),
-// espace lecteur (connexion), puis Pensées, Cercle, Collection et l'animation de l'accueil.
-// profil.js doit se charger avant compte.js.
-['pages.js', 'profil.js', 'compte.js', 'decouverte.js', 'animation.js'].forEach(fichier => {
+// Pages de contenu (Quiz, Auteur, Musiques), profil du lecteur (photo, bibliothèque, badges, réseau),
+// membres (annuaire, profils publics, abonnements), espace lecteur (connexion),
+// puis Pensées, Cercle, Collection et l'animation de l'accueil.
+// profil.js doit se charger avant membres.js et compte.js.
+['pages.js', 'profil.js', 'membres.js', 'compte.js', 'decouverte.js', 'animation.js'].forEach(fichier => {
   const s = document.createElement('script');
   s.src = fichier;
   s.async = false;
