@@ -72,6 +72,14 @@ ouvrirFiche = function (id) {
 
 chargerRomansSupabase();
 
+// Dans la fiche d'un roman, les boutons « Se connecter » ferment d'abord la fiche
+document.addEventListener('click', e => {
+  if (e.target.closest('#avis-section [data-aller]')) {
+    const fermer = document.getElementById('fermerFiche');
+    if (fermer) fermer.click();
+  }
+});
+
 // Pochettes des musiques : anciens noms d'images -> images présentes dans le dépôt
 const NOUVELLES_IMAGES = {
   'Chéco.png': 'checo.png',
@@ -87,9 +95,9 @@ function remplacerImages() {
 
 // Pages de contenu (Quiz, Auteur, Musiques), profil du lecteur (photo, bibliothèque, badges, réseau),
 // membres (annuaire, profils publics, abonnements), espace lecteur (connexion),
-// puis Pensées, Cercle, Collection et l'animation de l'accueil.
+// avis des lecteurs sur les romans, puis Pensées, Cercle, Collection et l'animation de l'accueil.
 // profil.js doit se charger avant membres.js et compte.js.
-['pages.js', 'profil.js', 'membres.js', 'compte.js', 'decouverte.js', 'animation.js'].forEach(fichier => {
+['pages.js', 'profil.js', 'membres.js', 'compte.js', 'avis.js', 'decouverte.js', 'animation.js'].forEach(fichier => {
   const s = document.createElement('script');
   s.src = fichier;
   s.async = false;
