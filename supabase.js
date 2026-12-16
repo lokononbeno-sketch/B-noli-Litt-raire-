@@ -26,7 +26,7 @@ async function chargerRomansSupabase() {
   // On garde les couvertures déjà connues dans index.html si la base n'en a pas
   const couvertures = {};
   ROMANS.forEach(r => { couvertures[r.id] = r.couverture; });
-  // On garde aussi les romans ajoutés localement depuis le Publishing Desk
+  // On garde aussi les romans ajoutés localement depuis l'ancien Publishing Desk
   const locaux = ROMANS.filter(r => r.id.startsWith('nouveau-'));
   ROMANS.length = 0;
   data.forEach(r => ROMANS.push({
@@ -94,10 +94,11 @@ function remplacerImages() {
 }
 
 // Pages de contenu (Quiz, Auteur, Musiques), profil du lecteur (photo, bibliothèque, badges, réseau),
-// membres (annuaire, profils publics, abonnements), espace lecteur (connexion),
-// avis des lecteurs sur les romans, puis Pensées, Cercle, Collection et l'animation de l'accueil.
+// membres et auteurs (annuaire, profils, abonnements), espace lecteur (connexion),
+// avis des lecteurs sur les romans, Publishing Desk de l'auteur,
+// puis Pensées, Cercle, Collection et l'animation de l'accueil.
 // profil.js doit se charger avant membres.js et compte.js.
-['pages.js', 'profil.js', 'membres.js', 'compte.js', 'avis.js', 'decouverte.js', 'animation.js'].forEach(fichier => {
+['pages.js', 'profil.js', 'membres.js', 'compte.js', 'avis.js', 'auteur.js', 'decouverte.js', 'animation.js'].forEach(fichier => {
   const s = document.createElement('script');
   s.src = fichier;
   s.async = false;
