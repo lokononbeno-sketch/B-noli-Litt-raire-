@@ -10,8 +10,8 @@
   const etoiles = n => '★'.repeat(n) + '☆'.repeat(5 - n);
   const COUVERTURES = 'benoli-couvertures';
 
-  // L'ancien affichage local du Desk est remplacé par celui-ci
-  rendreDesk = function () { if ($('#au-racine')) rendre(); };
+  // L'ancien affichage local du Desk est remplacé par celui-ci (le Desk se réaffiche lui-même)
+  rendreDesk = function () { /* remplacé par auteur.js */ };
 
   const style = document.createElement('style');
   style.textContent = `
@@ -124,6 +124,7 @@
     zone.innerHTML = '<div class="au" id="au-racine"><p class="doux">Chargement de ton espace auteur…</p></div>';
     await charger();
     const racine = $('#au-racine');
+    if (!racine) return;
     if (!etat.user) {
       racine.innerHTML = '<div class="au-entete"><div><h2>BÉNOLI PUBLISHING DESK</h2></div></div><p class="doux">Connecte-toi pour accéder à l\'espace auteur.</p><button class="au-btn or" data-aller="espace" type="button" style="margin-top:12px;padding:11px 16px">Se connecter</button>';
     } else if (!etat.admin) {
@@ -245,18 +246,20 @@
 
   /* ---------- Étiquette « Auteur » dans ton propre profil ---------- */
   let estAuteur = false;
+  const espace = $('#v-espace');
+  function majRole() {
+    if (!estAuteur || !espace) return;
+    const role = espace.querySelector('.pf-role');
+    if (role && role.textContent === 'Membre') role.textContent = '✍️ Auteur';
+  }
   async function verifierAuteur() {
     const { data: { session } } = await sb.auth.getSession();
     if (!session) { estAuteur = false; return; }
     const { data } = await sb.from('auteurs_benoli').select('user_id').eq('user_id', session.user.id).maybeSingle();
     estAuteur = !!data;
+    majRole();
   }
-  const espace = $('#v-espace');
-  if (espace) new MutationObserver(() => {
-    if (!estAuteur) return;
-    const role = espace.querySelector('.pf-role');
-    if (role && role.textContent === 'Membre') role.textContent = '✍️ Auteur';
-  }).observe(espace, { childList: true, subtree: true });
+  if (espace) new MutationObserver(majRole).observe(espace, { childList: true, subtree: true });
   verifierAuteur();
   sb.auth.onAuthStateChange(evt => { if (evt === 'SIGNED_IN' || evt === 'SIGNED_OUT') setTimeout(verifierAuteur, 0); });
 
