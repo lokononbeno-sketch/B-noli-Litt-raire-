@@ -1,4 +1,4 @@
-// Membres de Benoli Littéraire : annuaire, profils des autres membres, abonnements
+// Membres de Benoli Littéraire : annuaire, profils des autres membres, profils auteurs, abonnements
 // Ajoute l'entrée « Membres » au menu et la section correspondante.
 (function () {
   'use strict';
@@ -9,6 +9,7 @@
   const urlMedia = chemin => chemin ? sb.storage.from(BUCKET).getPublicUrl(chemin).data.publicUrl : '';
   const handle = p => '@' + (String(p || 'membre').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '') || 'membre');
   const moisAnnee = d => new Date(d).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+  const etoiles = n => '★'.repeat(n) + '☆'.repeat(5 - n);
 
   /* ---------- Section et entrée de menu ---------- */
   if (!$('#v-membres')) {
@@ -47,6 +48,15 @@
     .mb-note.visible{display:block}
     .mb-note button{margin-top:8px}
     .mb .pf-actions .suivi{background:#10152a;color:var(--texte)}
+    .mb-romans{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+    .mb-roman{border:1px solid var(--trait);border-radius:14px;background:var(--carte);padding:8px;cursor:pointer}
+    .mb-roman img,.mb-roman .mb-sans{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:8px;background:#10152a;display:flex;align-items:center;justify-content:center;color:var(--doux);font-size:.75rem}
+    .mb-roman b{display:block;color:#fff;font:600 .88rem Georgia,serif;margin-top:6px;overflow-wrap:anywhere}
+    .mb-roman small{display:block;color:var(--doux);font-size:.72rem}
+    .mb-roman .etoiles{color:var(--or2);letter-spacing:1px}
+    .mb-contacts{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+    .mb-contacts a{flex:1;min-width:140px;text-align:center;text-decoration:none;padding:11px;border-radius:999px;border:1px solid var(--trait);background:#10152a;color:var(--texte);font-weight:700;font-size:.84rem}
+    .mb-contacts a.or{background:linear-gradient(120deg,var(--or2),var(--or));color:#1a1405;border-color:var(--or2)}
   `;
   document.head.appendChild(style);
 
@@ -112,12 +122,12 @@
     chargerListe();
   }
 
-  /* ---------- Profil d'un membre ---------- */
+  /* ---------- Profil d'un membre ou d'un auteur ---------- */
   async function chargerProfil(id) {
     const moi = await utilisateur();
     const { data: p } = await sb.from('reader_profiles').select('*').eq('id', id).maybeSingle();
     if (!p) return { p: null, moi };
-    const { data: aut } = await sb.from('auteurs_benoli').select('user_id').eq('user_id', id).maybeSingle();
+    const { data: aut } = await sb.from('auteurs_benoli').select('user_id,boutique_url,whatsapp').eq('user_id', id).maybeSingle();
     let stats = null;
     if (moi) {
       const [a, b, c] = await Promise.all([
@@ -127,8 +137,34 @@
       ]);
       stats = { abonnes: a.count || 0, abonnements: b.count || 0, publications: c.count || 0 };
     }
+    // Profil auteur : ses romans publiés et leurs notes
+    let romans = [], notes = {};
+    if (aut) {
+      const r = await sb.from('benoli_romans').select('id,titre,sous_titre,prix,couverture_url').eq('auteur_id', id).eq('publie', true).order('ordre', { ascending: true });
+      romans = r.data || [];
+      if (romans.length) {
+        const n = await sb.from('roman_avis').select('roman_id,note').eq('statut', 'approved').in('roman_id', romans.map(x => x.id));
+        (n.data || []).forEach(x => { (notes[x.roman_id] = notes[x.roman_id] || []).push(x.note); });
+      }
+    }
     await chargerSuivis(moi && moi.id);
-    return { p, auteur: !!aut, stats, moi };
+    return { p, auteur: !!aut, contacts: aut, romans, notes, stats, moi };
+  }
+
+  function blocAuteur(r) {
+    const toutes = [].concat(...Object.values(r.notes));
+    const moy = toutes.length ? toutes.reduce((s, x) => s + x, 0) / toutes.length : 0;
+    const wa = r.contacts && r.contacts.whatsapp, boutique = r.contacts && r.contacts.boutique_url;
+    return {
+      stats: `<div class="pf-stats"><div><b>${r.stats ? r.stats.abonnes : '—'}</b><span>Abonnés</span></div><div><b>${r.romans.length}</b><span>Romans</span></div><div><b>${toutes.length ? moy.toFixed(1).replace('.', ',') : '—'}</b><span>Note moyenne</span></div></div>`,
+      corps: `<div class="titre">📚 Romans (${r.romans.length})</div>
+        ${r.romans.length ? `<div class="mb-romans">${r.romans.map(x => {
+          const n = r.notes[x.id] || [], m = n.length ? n.reduce((s, y) => s + y, 0) / n.length : 0;
+          return `<div class="mb-roman" data-fiche="${esc(x.id)}">${x.couverture_url ? `<img src="${esc(x.couverture_url)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : '<div class="mb-sans">Sans couverture</div>'}
+            <b>${esc(x.titre)}</b><small>${n.length ? `<span class="etoiles">${etoiles(Math.round(m))}</span> ${m.toFixed(1).replace('.', ',')} (${n.length})` : 'Pas encore d\'avis'}</small><small>${esc(x.prix)} FCFA</small></div>`;
+        }).join('')}</div>` : '<p class="doux">Aucun roman publié pour le moment.</p>'}
+        ${(boutique || wa) ? `<div class="mb-contacts">${boutique ? `<a class="or" href="${esc(boutique)}" target="_blank" rel="noopener">🛒 La boutique</a>` : ''}${wa ? `<a href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener">💬 WhatsApp</a>` : ''}</div>` : ''}`
+    };
   }
 
   async function rendreProfil(id) {
@@ -145,15 +181,20 @@
     const lieu = [p.city, p.country].filter(Boolean).join(', ');
     const suivi = etat.suivis.has(p.id);
     const moimeme = moi && moi.id === p.id;
+    const bloc = auteur ? blocAuteur(r) : null;
+    const statsHtml = bloc ? bloc.stats
+      : stats ? `<div class="pf-stats"><div><b>${stats.abonnes}</b><span>Abonnés</span></div><div><b>${stats.abonnements}</b><span>Abonnements</span></div><div><b>${stats.publications}</b><span>Publications</span></div></div>`
+      : '<p class="doux">Connecte-toi pour voir les abonnés et suivre ce membre.</p>';
     zone.innerHTML = `<div class="mb"><button class="mb-retour" data-mb-retour="1">← Membres</button>
       <div class="pf"><div class="pf-couv" style="${cover ? `background-image:url('${esc(cover)}')` : ''}"></div>
       <div class="pf-tete"><div class="pf-avatar" style="${avatar ? `background-image:url('${esc(avatar)}')` : ''}">${avatar ? '' : esc((p.pseudonym || '?').charAt(0).toUpperCase())}</div>
         <div class="pf-id"><h2>${esc(p.pseudonym)}</h2><div class="pf-handle">${esc(handle(p.pseudonym))}</div><span class="pf-role">${auteur ? '✍️ Auteur' : 'Membre'}</span></div></div>
       ${p.bio ? `<p class="pf-bio">${esc(p.bio)}</p>` : ''}
       <div class="pf-meta">${lieu ? '📍 ' + esc(lieu) + ' · ' : ''}📅 Membre depuis ${esc(moisAnnee(p.created_at))}</div>
-      ${stats ? `<div class="pf-stats"><div><b>${stats.abonnes}</b><span>Abonnés</span></div><div><b>${stats.abonnements}</b><span>Abonnements</span></div><div><b>${stats.publications}</b><span>Publications</span></div></div>` : '<p class="doux">Connecte-toi pour voir les abonnés et suivre ce membre.</p>'}
+      ${statsHtml}
       <p id="mb-note" class="mb-note" role="status"></p>
-      <div class="pf-actions">${moimeme ? '<button class="or" data-mb-editer="1">Modifier mon profil</button>' : `<button class="or ${suivi ? 'suivi' : ''}" data-mb-suivre="${esc(p.id)}">${suivi ? 'Abonné ✓' : 'Suivre'}</button>`}<button data-mb-partager="1">Partager</button></div></div></div>`;
+      <div class="pf-actions">${moimeme ? '<button class="or" data-mb-editer="1">Modifier mon profil</button>' : `<button class="or ${suivi ? 'suivi' : ''}" data-mb-suivre="${esc(p.id)}">${suivi ? 'Abonné ✓' : 'Suivre'}</button>`}<button data-mb-partager="1">Partager</button></div>
+      ${bloc ? bloc.corps : ''}</div></div>`;
   }
 
   function rendre() {
