@@ -97,9 +97,9 @@ function remplacerImages() {
 // membres et auteurs (annuaire, profils, abonnements), espace lecteur (connexion),
 // avis des lecteurs sur les romans, Publishing Desk de l'auteur, notifications (cloche),
 // confort (photos en grand, outils de la fiche, notes, installation),
-// puis Pensées, Cercle, Collection et l'animation de l'accueil.
+// puis Pensées, Cercle, Collection, alertes de sortie et statistiques (suivi.js) et l'animation de l'accueil.
 // profil.js doit se charger avant membres.js et compte.js.
-['pages.js', 'profil.js', 'membres.js', 'compte.js', 'avis.js', 'auteur.js', 'notifications.js', 'confort.js', 'decouverte.js', 'animation.js'].forEach(fichier => {
+['pages.js', 'profil.js', 'membres.js', 'compte.js', 'avis.js', 'auteur.js', 'notifications.js', 'confort.js', 'decouverte.js', 'suivi.js', 'animation.js'].forEach(fichier => {
   const s = document.createElement('script');
   s.src = fichier;
   s.async = false;
