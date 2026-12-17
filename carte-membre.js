@@ -1,7 +1,7 @@
 (function(){
 'use strict';
 if(typeof sb==='undefined'||!sb)return;
-var SITE='https://lokononbeno-sketch.github.io/Benoli/';
+var SITE=location.origin+location.pathname;
 var VERIFY='https://fjeqhqlmjagrknupgvyu.supabase.co/functions/v1/verify-benoli-membership';
 var LOGO='file_00000000cfc08243a67681df4c3800f5.png',BUCKET='profils-medias';
 var $=function(s){return document.querySelector(s)},esc=function(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
