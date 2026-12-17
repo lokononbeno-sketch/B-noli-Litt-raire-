@@ -100,7 +100,7 @@ function remplacerImages() {
 // puis Pensées, Cercle, Collection, alertes de sortie et statistiques (suivi.js),
 // versions livre A5 (livres.js) et l'animation de l'accueil.
 // profil.js doit se charger avant membres.js et compte.js.
-['pages.js', 'profil.js', 'membres.js', 'compte.js', 'avis.js', 'auteur.js', 'notifications.js', 'confort.js', 'decouverte.js', 'suivi.js', 'livres.js', 'animation.js'].forEach(fichier => {
+['pages.js', 'profil.js', 'membres.js', 'compte.js', 'avis.js', 'auteur.js', 'notifications.js', 'confort.js', 'decouverte.js', 'suivi.js', 'livres.js', 'animation.js', 'carte-membre.js'].forEach(fichier => {
   const s = document.createElement('script');
   s.src = fichier;
   s.async = false;
