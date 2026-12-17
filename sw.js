@@ -1,6 +1,6 @@
 // Service worker minimal de Benoli Littéraire : il permet l'installation de l'application
 // et garde une copie des pages pour un affichage rapide ou hors connexion.
-const CACHE = 'benoli-v3';
+const CACHE = 'benoli-v4';
 
 self.addEventListener('install', () => self.skipWaiting());
 
